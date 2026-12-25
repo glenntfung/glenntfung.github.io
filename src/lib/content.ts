@@ -30,6 +30,11 @@ export function getPageConfig<T = unknown>(pageName: string): T | null {
     return getTomlContent<T>(`${pageName}.toml`);
 }
 
+/** Fails the build, naming the file, rather than publishing without the post. */
+function postError(slug: string, problem: string): Error {
+    return new Error(`content/blog/${slug}.md: ${problem}`);
+}
+
 /**
  * TOML frontmatter fenced by `+++`, the format content/blog/*.md is authored in.
  *
@@ -37,15 +42,14 @@ export function getPageConfig<T = unknown>(pageName: string): T | null {
  * body, which meant two files to create and keep in sync per post, plus a
  * `source` field pointing one at the other. One file, one slug.
  */
-function splitFrontmatter(raw: string): { data: Record<string, unknown>; body: string } {
+function splitFrontmatter(slug: string, raw: string): { data: Record<string, unknown>; body: string } {
     const match = /^\+\+\+\r?\n([\s\S]*?)\r?\n\+\+\+[^\S\r\n]*\r?\n?/.exec(raw);
-    if (!match) return { data: {}, body: raw };
+    if (!match) throw postError(slug, 'no frontmatter found. Start the file with a +++ block.');
 
     try {
         return { data: parseToml<Record<string, unknown>>(match[1]), body: raw.slice(match[0].length) };
     } catch (error) {
-        console.error('Error parsing frontmatter:', error);
-        return { data: {}, body: raw.slice(match[0].length) };
+        throw postError(slug, `the frontmatter is not valid TOML. ${error instanceof Error ? error.message : error}`);
     }
 }
 
@@ -70,18 +74,32 @@ function asString(value: unknown): string {
     return typeof value === 'string' ? value : '';
 }
 
+/** True for a real calendar date written as YYYY-MM-DD. */
+function isIsoDate(value: string): boolean {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const parsed = new Date(`${value}T00:00:00Z`);
+    return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(value);
+}
+
+/**
+ * Null only when the file does not exist. A post that exists but cannot be
+ * published throws: returning null for those dropped the post from the site
+ * while the build still passed.
+ */
 function readPost(slug: string): BlogPost | null {
     let raw: string;
     try {
         raw = fs.readFileSync(path.join(BLOG_DIR, `${slug}.md`), 'utf-8');
-    } catch {
-        return null;
+    } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
+        throw error;
     }
 
-    const { data, body } = splitFrontmatter(raw);
+    const { data, body } = splitFrontmatter(slug, raw);
     const title = asString(data.title);
     const date = asString(data.date);
-    if (!title || !date) return null;
+    if (!title) throw postError(slug, 'missing a title. Add title = "..." to the frontmatter.');
+    if (!isIsoDate(date)) throw postError(slug, 'needs a date in quotes, such as date = "2026-01-31".');
 
     const toc = data.toc;
 
