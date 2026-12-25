@@ -68,9 +68,13 @@
     overflow: hidden;
   }
 
-  .toc-list > li:not(:has([aria-current])) > .toc-sub {
-    grid-template-rows: 0fr;
-    visibility: hidden;
+  /* Toc.tsx marks the current entry, so without JavaScript nothing would ever
+     open. Leave everything showing then. */
+  @media (scripting: enabled) {
+    .toc-list > li:not(:has([aria-current])) > .toc-sub {
+      grid-template-rows: 0fr;
+      visibility: hidden;
+    }
   }
 
   /* Inside the link, where the hidden overflow cannot cut it off. */
