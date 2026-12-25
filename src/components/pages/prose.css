@@ -5,6 +5,58 @@
 @import 'temml/dist/Temml-Local.css';
 
 /* ----------------------------------------------------------------------------
+   Contents beside the post, once there is room.
+
+   The sidebar reaches up to 8rem into the empty left margin, and the text moves
+   over to the right edge of the page column. 44rem is a little narrower than
+   its usual measure, and just wide enough that no equation or code block that
+   used to fit starts scrolling sideways.
+   ---------------------------------------------------------------------------- */
+@media (width >= 64rem) {
+  .with-toc {
+    display: grid;
+    grid-template-columns: minmax(13rem, 1fr) minmax(0, 44rem);
+    column-gap: 3rem;
+    margin-left: calc(-1 * clamp(0rem, (100vw - var(--container-column)) / 2, 8rem));
+  }
+
+  .with-toc > * {
+    grid-column: 2;
+  }
+
+  .with-toc > .toc {
+    grid-area: 1 / 1 / span 2;
+    align-self: start;
+    position: sticky;
+    top: 2rem;
+    max-height: calc(100vh - 4rem);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--rule) transparent;
+  }
+
+  .toc-list {
+    border-left: 1px solid var(--rule);
+  }
+
+  .toc-link {
+    padding-left: 0.875rem;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    border-left: 2px solid transparent;
+  }
+
+  .toc-list ul .toc-link {
+    padding-left: 1.625rem;
+  }
+
+  .toc-link[aria-current] {
+    color: var(--ink);
+    border-left-color: var(--link);
+  }
+}
+
+/* ----------------------------------------------------------------------------
    The reading surface.
 
    Serif at 19px, capped near 64 characters. This inverts the usual blog
@@ -92,9 +144,19 @@
   font-style: italic;
 }
 
+/* A transparent image gets a white ground in the dark theme, so black lines
+   on it stay readable. */
 .prose-body img {
   max-width: 100%;
   height: auto;
+  background: var(--image-ground);
+}
+
+/* Figures go further and turn light on dark. Only this folder: a photograph
+   would come out as a negative. */
+.prose-body img[src^="/assets/pdf/"] {
+  filter: var(--figure-filter);
+  mix-blend-mode: var(--figure-blend);
 }
 
 /* Author emphasis inside a post. Left as a UA <mark>, this is pure yellow

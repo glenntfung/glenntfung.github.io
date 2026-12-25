@@ -55,6 +55,13 @@
      unstyled, marks render in the UA's pure yellow, which is unreadable
      against the dark theme. */
   --mark-bg: #ebdace;
+
+  /* Images in the posts. Figures are drawn in black on white, so the dark
+     theme flips their lightness, keeps their hue, and lets the background
+     drop out against the page. See .prose-body img. */
+  --image-ground: transparent;
+  --figure-filter: none;
+  --figure-blend: normal;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -83,6 +90,10 @@
     --syn-inline: #df5452;
 
     --mark-bg: #4f3d13;
+
+    --image-ground: #fff;
+    --figure-filter: invert(1) hue-rotate(180deg) brightness(0.92);
+    --figure-blend: screen;
   }
 }
 
@@ -111,6 +122,10 @@
   --syn-inline: #df5452;
 
   --mark-bg: #4f3d13;
+
+  --image-ground: #fff;
+  --figure-filter: invert(1) hue-rotate(180deg) brightness(0.92);
+  --figure-blend: screen;
 }
 
 @theme inline {

@@ -63,7 +63,7 @@ export default function TextPage({ config, content, slug }: TextPageProps) {
     const siteConfig = getConfig();
 
     return (
-        <article className="flex flex-col gap-10">
+        <article className={showToc ? 'with-toc flex flex-col gap-10' : 'flex flex-col gap-10'}>
             {isPost && (
                 <script
                     type="application/ld+json"
