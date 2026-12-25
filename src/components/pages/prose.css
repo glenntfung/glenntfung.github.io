@@ -54,6 +54,29 @@
     color: var(--ink);
     border-left-color: var(--link);
   }
+
+  /* Subsections show only for the section being read. The delay is for clicks
+     on a distant entry: the page scrolls past other sections on the way, and
+     without it each one would flap open and shut. */
+  .toc-sub {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 200ms ease 120ms, visibility 200ms 120ms;
+  }
+
+  .toc-sub > ul {
+    overflow: hidden;
+  }
+
+  .toc-list > li:not(:has([aria-current])) > .toc-sub {
+    grid-template-rows: 0fr;
+    visibility: hidden;
+  }
+
+  /* Inside the link, where the hidden overflow cannot cut it off. */
+  .toc-link:focus-visible {
+    outline-offset: -2px;
+  }
 }
 
 /* ----------------------------------------------------------------------------
