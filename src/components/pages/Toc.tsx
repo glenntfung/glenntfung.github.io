@@ -80,16 +80,18 @@ export default function Toc({ items, nested }: { items: TocItem[]; nested: boole
             <Section title="Contents">
                 <ul className="toc-list">
                     {items.map(item => (
-                        <li key={item.id} className="flex flex-col gap-1 py-[0.3125rem]">
+                        <li key={item.id} className="flex flex-col py-[0.3125rem]">
                             {link(item.id, item.text, 'text-[0.9375rem] text-body')}
                             {nested && item.children.length > 0 && (
-                                <ul className="flex flex-col gap-1">
-                                    {item.children.map(child => (
-                                        <li key={child.id} className="flex flex-col">
-                                            {link(child.id, child.text, 'pl-4 text-[0.8125rem] text-muted')}
-                                        </li>
-                                    ))}
-                                </ul>
+                                <div className="toc-sub">
+                                    <ul>
+                                        {item.children.map(child => (
+                                            <li key={child.id} className="flex flex-col pt-1">
+                                                {link(child.id, child.text, 'pl-4 text-[0.8125rem] text-muted')}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
                             )}
                         </li>
                     ))}
