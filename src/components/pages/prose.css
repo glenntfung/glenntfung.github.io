@@ -2,7 +2,7 @@
    Imported by the [slug] route so code and math styling ship only where prose
    is actually rendered, not on every page in the site. */
 
-@import 'katex/dist/katex.min.css';
+@import 'temml/dist/Temml-Local.css';
 
 /* ----------------------------------------------------------------------------
    The reading surface.
@@ -145,8 +145,28 @@
   border-top: 1px solid var(--rule);
 }
 
+/* Math uses the reader's own math font: Cambria Math, STIX Two or Noto Sans
+   Math. STIX Two in particular draws smaller letters than Plex Serif, so
+   without this the math reads a size smaller than the sentence around it. */
+.prose-body math {
+  font-size: 1.1em;
+}
+
+/* Long formulas inside a sentence do the same as display equations below, but
+   only on phones: scrolling boxes sit off the text baseline, which shows as
+   soon as the formula shares its line with words. */
+@media (width < 40rem) {
+  .math-long {
+    display: inline-block;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    vertical-align: middle;
+  }
+}
+
 /* Long display equations scroll rather than widening the page on mobile. */
-.katex-display {
+.math-display {
   overflow-x: auto;
   overflow-y: hidden;
   padding: 0.25rem 0;

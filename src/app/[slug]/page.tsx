@@ -5,7 +5,7 @@ import News, { NewsItem } from '@/components/home/News';
 import { BasePageConfig, TextPageConfig } from '@/types/page';
 
 import { Metadata } from 'next';
-// Math (KaTeX) and code (highlight.js) styling, imported at the route level so
+// Math (Temml) and code (highlight.js) styling, imported at the route level so
 // only the routes that render prose pay for it.
 import '@/components/pages/prose.css';
 
