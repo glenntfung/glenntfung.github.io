@@ -1,6 +1,5 @@
 import ReactMarkdown from 'react-markdown';
 import remarkMath from 'remark-math';
-import rehypeKatex from 'rehype-katex';
 import rehypeHighlight from 'rehype-highlight';
 import rehypeRaw from 'rehype-raw';
 import { isValidElement } from 'react';
@@ -11,6 +10,7 @@ import { TextPageConfig } from '@/types/page';
 import Toc, { type TocItem } from '@/components/pages/Toc';
 import { getConfig } from '@/lib/config';
 import { blogPostingSchema } from '@/lib/schema';
+import remarkMathml from '@/lib/remark-mathml';
 import { formatDisplayDate } from '@/lib/utils';
 
 interface TextPageProps {
@@ -23,13 +23,6 @@ interface TextPageProps {
 export default function TextPage({ config, content, slug }: TextPageProps) {
     const rehypePlugins: PluggableList = [
         rehypeRaw as unknown as Pluggable,
-        // Keep KaTeX's default htmlAndMathml output. MathML-only is far smaller,
-        // but Chrome's MathML Core implements only mathvariant="normal", so
-        // \mathbb, \mathbf and \boldsymbol silently render as plain letters --
-        // measured 33 dropped variants in the vMF post alone. The MathML half of
-        // the default output is also what screen readers read; output:'html'
-        // would shrink the markup but make every equation inaccessible.
-        rehypeKatex as unknown as Pluggable,
         rehypeHighlight as unknown as Pluggable
     ];
     const tocSlugger = new GithubSlugger();
@@ -113,7 +106,7 @@ export default function TextPage({ config, content, slug }: TextPageProps) {
             {/* The reading surface: serif at 19px, capped near 64 characters. */}
             <div className="prose-body">
                 <ReactMarkdown
-                    remarkPlugins={[remarkMath]}
+                    remarkPlugins={[remarkMath, remarkMathml]}
                     rehypePlugins={rehypePlugins}
                     components={{
                         h1: ({ children }) => <h1>{children}</h1>,

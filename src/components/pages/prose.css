@@ -2,7 +2,7 @@
    Imported by the [slug] route so code and math styling ship only where prose
    is actually rendered, not on every page in the site. */
 
-@import 'katex/dist/katex.min.css';
+@import 'temml/dist/Temml-Local.css';
 
 /* ----------------------------------------------------------------------------
    The reading surface.
@@ -145,8 +145,49 @@
   border-top: 1px solid var(--rule);
 }
 
+/* Math uses the reader's own math font: Cambria Math on Windows, STIX Two on
+   Apple devices. Android ships none, and without one brackets stop growing
+   around fractions, so everyone else downloads this subset of STIX Two.
+   scripts/math-font.py rebuilds it.
+
+   The local() names look redundant next to the font-family below, but Safari
+   fetches the file over a single character its own STIX Two lacks. With them
+   it finds the installed font here too and downloads nothing.
+
+   The name must not start with "Math": the build drops the quotes, and browsers
+   then read it as the generic family `math` and discard the whole rule. */
+@font-face {
+  font-family: "STIX Two Subset";
+  src:
+    local("Cambria Math"),
+    local("STIX Two Math"),
+    local("STIXTwoMath-Regular"),
+    url("../../fonts/stix-two-math-subset.woff2") format("woff2");
+  font-display: swap;
+}
+
+/* STIX Two and Cambria Math draw smaller letters than Plex Serif, so at 1em
+   the math reads a size smaller than the sentence around it. */
+.prose-body math {
+  font-family: "Cambria Math", "STIX Two Math", "STIXTwoMath-Regular", "STIX Two Subset", math;
+  font-size: 1.1em;
+}
+
+/* Long formulas inside a sentence do the same as display equations below, but
+   only on phones: scrolling boxes sit off the text baseline, which shows as
+   soon as the formula shares its line with words. */
+@media (width < 40rem) {
+  .math-long {
+    display: inline-block;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    vertical-align: middle;
+  }
+}
+
 /* Long display equations scroll rather than widening the page on mobile. */
-.katex-display {
+.math-display {
   overflow-x: auto;
   overflow-y: hidden;
   padding: 0.25rem 0;

@@ -10,13 +10,6 @@ updates:
       - dependency-name: "typescript"
         versions:
           - ">=7.0.0"
-      # katex here only supplies the stylesheet; rehype-katex renders the math
-      # with its own katex ^0.16. 0.18 renamed the CSS classes, so a newer
-      # stylesheet leaves superscripts and subscripts at full size. Drop this
-      # once rehype-katex moves past 0.16.
-      - dependency-name: "katex"
-        versions:
-          - ">=0.17.0"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
