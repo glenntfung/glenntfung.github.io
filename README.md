@@ -63,6 +63,11 @@ required, and the date must be in quotes. The build stops and names the file if
 either is missing or the frontmatter does not parse. LaTeX that does not parse
 stops it too, and the message quotes the formula.
 
+**Images in a post.** Put figures drawn in black on white in
+`public/assets/pdf/<slug>/`, transparent or not: the dark theme turns that folder
+light on dark. Photographs and screenshots go in `public/assets/img/`, which is
+shown as is.
+
 **Emphasis inside a post.** Use these rather than inline styles — anything with
 a hard-coded colour stops working in one of the two themes.
 

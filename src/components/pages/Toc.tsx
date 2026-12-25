@@ -1,3 +1,6 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
 import Section from '@/components/ui/Section';
 
 export interface TocItem {
@@ -6,46 +9,92 @@ export interface TocItem {
     children: { id: string; text: string }[];
 }
 
+/** A heading counts as reached once it is this close to the top of the window. */
+const REACHED = 96;
+
 /**
- * Contents, at the top of the post rather than in a sticky left rail.
+ * Contents: a sidebar that follows the reader on wide screens, a plain list
+ * above the post on narrow ones. prose.css (.with-toc) does the placing.
  *
  * Headings carry their own numbering where the author used it, so the rows
- * deliberately have no right-hand column -- a second set of numbers beside
- * "1. Geometry and Density" counted the same thing twice.
- *
- * The rail version carried a scroll spy so the reader could see where they
- * were; with the list at the top there is nothing to keep in sync, which makes
- * this a plain server component and removes an IntersectionObserver plus a
- * scroll listener from every post.
+ * deliberately have no second set of numbers.
  */
 export default function Toc({ items, nested }: { items: TocItem[]; nested: boolean }) {
+    const [activeId, setActiveId] = useState<string | null>(null);
+    const navRef = useRef<HTMLElement>(null);
+
+    useEffect(() => {
+        const headings = items
+            .flatMap(item => [item.id, ...(nested ? item.children.map(child => child.id) : [])])
+            .map(id => document.getElementById(id))
+            .filter(heading => heading !== null);
+
+        const update = () => {
+            const page = document.documentElement;
+            let current = headings.findLast(h => h.getBoundingClientRect().top <= REACHED);
+
+            // The last sections can be too short to ever reach the top. At the
+            // end of the page, trust the link just followed, else the last one.
+            if (current && window.scrollY + window.innerHeight >= page.scrollHeight - 2) {
+                const target = headings.find(h => h.matches(':target'));
+                const onScreen = target && target.getBoundingClientRect().top >= 0;
+                current = onScreen ? target : headings.at(-1);
+            }
+            setActiveId(current?.id ?? null);
+        };
+
+        update();
+        window.addEventListener('scroll', update, { passive: true });
+        window.addEventListener('resize', update);
+        return () => {
+            window.removeEventListener('scroll', update);
+            window.removeEventListener('resize', update);
+        };
+    }, [items, nested]);
+
+    // A long list scrolls by itself, so keep the current entry in sight. Moving
+    // the list directly, because scrollIntoView would also move the page.
+    useEffect(() => {
+        const nav = navRef.current;
+        const link = nav?.querySelector('[aria-current]');
+        if (!nav || !link) return;
+        const box = nav.getBoundingClientRect();
+        const row = link.getBoundingClientRect();
+        const margin = 48;
+        if (row.top < box.top + margin) nav.scrollTop -= box.top + margin - row.top;
+        else if (row.bottom > box.bottom - margin) nav.scrollTop += row.bottom - box.bottom + margin;
+    }, [activeId]);
+
+    const link = (id: string, text: string, className: string) => (
+        <a
+            href={`#${id}`}
+            aria-current={activeId === id ? 'location' : undefined}
+            className={`toc-link transition-colors hover:text-link ${className}`}
+        >
+            {text}
+        </a>
+    );
+
     return (
-        <Section title="Contents">
-            {items.map(item => (
-                <div key={item.id} className="py-[0.3125rem]">
-                    <span className="flex flex-col gap-1">
-                        <a
-                            href={`#${item.id}`}
-                            className="text-[0.9375rem] text-body transition-colors hover:text-link"
-                        >
-                            {item.text}
-                        </a>
-                        {nested && item.children.length > 0 && (
-                            <span className="flex flex-col gap-1 pl-4">
-                                {item.children.map(child => (
-                                    <a
-                                        key={child.id}
-                                        href={`#${child.id}`}
-                                        className="text-[0.8125rem] text-muted transition-colors hover:text-link"
-                                    >
-                                        {child.text}
-                                    </a>
-                                ))}
-                            </span>
-                        )}
-                    </span>
-                </div>
-            ))}
-        </Section>
+        <nav ref={navRef} aria-label="Contents" className="toc">
+            <Section title="Contents">
+                <ul className="toc-list">
+                    {items.map(item => (
+                        <li key={item.id} className="flex flex-col gap-1 py-[0.3125rem]">
+                            {link(item.id, item.text, 'text-[0.9375rem] text-body')}
+                            {nested && item.children.length > 0 && (
+                                <ul className="flex flex-col gap-1">
+                                    {item.children.map(child => (
+                                        <li key={child.id} className="flex flex-col">
+                                            {link(child.id, child.text, 'pl-4 text-[0.8125rem] text-muted')}
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </li>
+                    ))}
+                </ul>
+            </Section>
+        </nav>
     );
 }
