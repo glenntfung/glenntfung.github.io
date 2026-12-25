@@ -9,9 +9,13 @@ on:
 permissions:
   contents: read
 
+# One queue per pull request, one for main. They used to share a single queue,
+# where GitHub cancels a waiting run when a newer one arrives: a pull request
+# could lose its check that way, and be merged without ever having been tested.
+# Runs on main still go one at a time, so deploys never overlap.
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -29,9 +33,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Ensure lightningcss binary (linux x64)
-        run: npm install lightningcss-linux-x64-gnu@1.30.1 --no-save
-
       - name: Lint
         run: npm run lint
 
@@ -40,8 +41,6 @@ jobs:
 
       - name: Build
         run: npm run build
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       # Catches dead internal links and missing static assets before they ship.
       # A next/link pointing at a PDF and a verification file left outside
