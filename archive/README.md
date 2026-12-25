@@ -14,7 +14,7 @@ system and will not drop back in unchanged.
 | --- | --- |
 | `MiscPage.tsx`, `MiscLayout.tsx` | the `/misc` route |
 | `Random.tsx` | the "About Me" prose — the writing is the part worth keeping |
-| `Gallery.tsx` | nine-photo grid with a lightbox; the images are still in `content/gallery-originals/` and `public/assets/img/gal/` |
+| `Gallery.tsx` | nine-photo grid with a lightbox; the images are in `assets/gallery/`, with full-size sources in `content/gallery-originals/` |
 | `WorldMap.tsx`, `world-countries.json` | places lived and visited, drawn with `react-simple-maps` |
 | `TechStack.tsx` | tool logos, hot-linked from third-party CDNs |
 | `GitHubContributions.tsx` | contribution graph, fetched at build time with `GITHUB_TOKEN` |
@@ -39,9 +39,7 @@ nothing on the site pointed at.
 | `assets/CV.docx` | never linked; the editable source of `CV.pdf`, and it was publicly fetchable |
 | `assets/fonts-readme.md` | a README that was being served as a web asset |
 
-`public/CV.pdf` is deliberately still shipped: it is unlinked only because the
-homepage link was removed, and a CV URL is the kind of thing that gets pasted
-into applications and email signatures.
+`public/CV.pdf` was removed on 2026-12-06, so `/CV.pdf` is now a 404.
 
 ## Restoring a page
 

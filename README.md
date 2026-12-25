@@ -40,7 +40,6 @@ All copy lives in `content/`, so editing the site does not mean editing React.
 | `config.toml` | Site metadata, social links, navigation |
 | `bio.md` | The homepage bio |
 | `news.toml` | Homepage "Lately" and `/news` |
-| `teaching.toml` | `/teaching` |
 | `blog/<slug>.md` | One blog post: `+++` TOML frontmatter, then the body (Markdown, LaTeX via `$...$`, fenced code) |
 
 **Adding a post.** Write `content/blog/<slug>.md` — that is the whole step. The
@@ -59,7 +58,9 @@ Body starts here.
 ```
 
 The route, the `/blog` index, `sitemap.xml` and `feed.xml` are all derived from
-`content/blog/*.md`, so nothing else needs updating.
+`content/blog/*.md`, so nothing else needs updating. `title` and `date` are
+required, and the date must be in quotes. The build stops and names the file if
+either is missing or the frontmatter does not parse.
 
 **Emphasis inside a post.** Use these rather than inline styles — anything with
 a hard-coded colour stops working in one of the two themes.
@@ -74,9 +75,12 @@ a hard-coded colour stops working in one of the two themes.
 ### Deploy
 
 `.github/workflows/ci.yml` installs, lints, typechecks, builds, link-checks and
-deploys to GitHub Pages on push to `main`. The GitHub activity graph on
-`/misc` is generated at build time using the workflow's built-in `GITHUB_TOKEN`,
-so no custom repository secret is required.
+deploys to GitHub Pages on push to `main`. No repository secrets are required.
+
+Keep `katex` on 0.16 until `rehype-katex` supports a newer version: one renders
+the math, the other styles it, and they have to match.
+
+Pages that were taken off the site are kept in [`archive/`](archive/README.md).
 
 ## License
 
